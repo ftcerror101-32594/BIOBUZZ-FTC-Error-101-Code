@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.IMU;
+import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
@@ -27,6 +28,14 @@ public class TeleOpMain extends LinearOpMode {
         imu.resetYaw();
 
         waitForStart();
+
+        double turretPosition = 0.5;
+        robot.s0Turret.setPosition(turretPosition);
+        robot.s1Turret.setPosition(turretPosition);
+
+        ElapsedTime gardenTimer = new ElapsedTime();
+        boolean isGardenRunning = false;
+        double gardenRotationTime = 1.0; // Rotation duration in seconds (faster 1.0s)
 
         while (opModeIsActive()) {
             // Sets up joystick & corr. motor movement for DRIVE controller
@@ -99,7 +108,9 @@ public class TeleOpMain extends LinearOpMode {
             telemetry.addData("Right Rear Speed", rightRearSpeed);
             telemetry.addData("Bottom Intake Speed", bottomIntakeSpeed);
             telemetry.addData("Top Intake Speed", topIntakeSpeed);
-            telemetry.addData("Garden Servo Position", "%.2f", robot.gardenServo.getPosition());
+            telemetry.addData("Garden Servo Power", "%.2f", robot.gardenServo.getPower());
+            telemetry.addData("S0 Turret Position", "%.2f", robot.s0Turret.getPosition());
+            telemetry.addData("S1 Turret Position", "%.2f", robot.s1Turret.getPosition());
 
             // Compares max powers to see which motor requires most speed
             double maxPower = Math.max(1.0, Math.max(
@@ -114,6 +125,7 @@ public class TeleOpMain extends LinearOpMode {
             rightRearSpeed /= maxPower;
 
             // Set the finalized speeds to the respective motors
+
             robot.leftFront.setPower(leftFrontSpeed);
             robot.rightFront.setPower(rightFrontSpeed);
             robot.leftRear.setPower(leftRearSpeed);
@@ -145,12 +157,41 @@ public class TeleOpMain extends LinearOpMode {
                 robot.transfer.setPower(0);
             }
 
+            // Outtake and turret logic
 
-            // Garden flowers bumper buttons logic
-            if (gamepad2.right_bumper) {
-                robot.gardenServo.setPosition(-4.5);
-            } else if (gamepad2.left_bumper) {
-                robot.gardenServo.setPosition(0.5);
+            if (gamepad2.right_trigger > 0.1) {
+                robot.outtake.setPower(1.0);
+            } else {
+                robot.outtake.setPower(0.0);
+            }
+
+            double g2LeftJoystickX = gamepad2.left_stick_x;
+            if (Math.abs(g2LeftJoystickX) < 0.10) {
+                g2LeftJoystickX = 0;
+            }
+
+            if (g2LeftJoystickX != 0) {
+                turretPosition -= g2LeftJoystickX * 0.01;
+                turretPosition = Math.max(0.0, Math.min(1.0, turretPosition));
+                robot.s0Turret.setPosition(turretPosition);
+                robot.s1Turret.setPosition(turretPosition);
+            }
+
+            // Garden/flowers servo logic
+
+            if (gamepad2.rightBumperWasPressed()) {
+                robot.gardenServo.setPower(1.0);
+                gardenTimer.reset();
+                isGardenRunning = true;
+            } else if (gamepad2.leftBumperWasPressed()) {
+                robot.gardenServo.setPower(-1.0);
+                gardenTimer.reset();
+                isGardenRunning = true;
+            }
+
+            if (isGardenRunning && gardenTimer.seconds() >= gardenRotationTime) {
+                robot.gardenServo.setPower(0.0);
+                isGardenRunning = false;
             }
 
             telemetry.update(); // IMU: without this, no telemetry (including heading) shows

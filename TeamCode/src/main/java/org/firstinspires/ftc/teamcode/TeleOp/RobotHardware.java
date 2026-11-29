@@ -3,6 +3,7 @@
 package org.firstinspires.ftc.teamcode.TeleOp;
 
 // DC Motor Extension allows for advanced controls such as velocity control
+import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -19,7 +20,9 @@ public class RobotHardware {
     public DcMotorEx intake;
     public DcMotorEx transfer;
     public DcMotorEx outtake;
-    public Servo gardenServo;
+    public CRServo gardenServo;
+    public Servo s0Turret;
+    public Servo s1Turret;
 
     // Describes the hardware specifics of the robot and initializes them
     public void init(HardwareMap hardwareMap) {
@@ -31,7 +34,9 @@ public class RobotHardware {
         intake = hardwareMap.get(DcMotorEx.class, "Intake");
         transfer = hardwareMap.get(DcMotorEx.class, "Transfer");
         outtake = hardwareMap.get(DcMotorEx.class, "Outtake");
-        gardenServo = hardwareMap.get(Servo.class, "Garden Servo");
+        gardenServo = hardwareMap.get(CRServo.class, "Garden Servo");
+        s0Turret = hardwareMap.get(Servo.class, "S0 Turret");
+        s1Turret = hardwareMap.get(Servo.class, "S1 Turret");
         // Sets the movement direction of motors
         leftFront.setDirection(DcMotorEx.Direction.FORWARD);
         leftRear.setDirection(DcMotorEx.Direction.FORWARD);
@@ -40,7 +45,9 @@ public class RobotHardware {
         intake.setDirection(DcMotorEx.Direction.FORWARD);
         transfer.setDirection(DcMotorEx.Direction.FORWARD);
         outtake.setDirection(DcMotorEx.Direction.FORWARD);
-        gardenServo.setDirection(Servo.Direction.FORWARD);
+        gardenServo.setDirection(CRServo.Direction.FORWARD);
+        s0Turret.setDirection(Servo.Direction.FORWARD);
+        s1Turret.setDirection(Servo.Direction.FORWARD);
 
         // Tells the motors to lock/brake position to prevent stray movement when motor off
         leftFront.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
