@@ -37,7 +37,13 @@ public class TeleOpMain extends LinearOpMode {
         boolean isGardenRunning = false;
         double gardenRotationTime = 1.0; // Rotation duration in seconds (faster 1.0s)
 
+        ElapsedTime loopTimer = new ElapsedTime();
+        double turretSpeed = 0.5; // Turret rotation speed (position units per second)
+
         while (opModeIsActive()) {
+            double deltaTime = loopTimer.seconds();
+            loopTimer.reset();
+
             // Sets up joystick & corr. motor movement for DRIVE controller
 
             double leftJoystickX = gamepad1.left_stick_x; // straight drive
@@ -52,8 +58,10 @@ public class TeleOpMain extends LinearOpMode {
             telemetry.addData("Left Joystick Y:", leftJoystickY);
             telemetry.addData("Right Joystick X:", rightJoystickX);
 
-            // IMU: read heading so you can see it working
-            telemetry.addData("IMU Heading (deg)", imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES));
+            // IMU: read heading ONCE per loop to prevent I2C bus lag
+            YawPitchRollAngles yawPitchRoll = imu.getRobotYawPitchRollAngles();
+            double botHeading = yawPitchRoll.getYaw(AngleUnit.RADIANS);
+            telemetry.addData("IMU Heading (deg)", yawPitchRoll.getYaw(AngleUnit.DEGREES));
 
             // Deadzone logic
 
@@ -81,7 +89,6 @@ public class TeleOpMain extends LinearOpMode {
             if (gamepad1.options) { // IMU: press with robot facing AWAY from you to re-zero
                 imu.resetYaw();
             }
-            double botHeading = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS);
             double rotX = leftJoystickX * Math.cos(-botHeading) - leftJoystickY * Math.sin(-botHeading);
             double rotY = leftJoystickX * Math.sin(-botHeading) + leftJoystickY * Math.cos(-botHeading);
 
@@ -171,7 +178,7 @@ public class TeleOpMain extends LinearOpMode {
             }
 
             if (g2LeftJoystickX != 0) {
-                turretPosition -= g2LeftJoystickX * 0.01;
+                turretPosition -= g2LeftJoystickX * turretSpeed * deltaTime;
                 turretPosition = Math.max(0.0, Math.min(1.0, turretPosition));
                 robot.s0Turret.setPosition(turretPosition);
                 robot.s1Turret.setPosition(turretPosition);
