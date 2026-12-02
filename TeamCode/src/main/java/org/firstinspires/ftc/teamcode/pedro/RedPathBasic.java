@@ -1,14 +1,24 @@
 package org.firstinspires.ftc.teamcode.pedro;
 
-import static com.pedropathing.api.Paths.*;
+import com.pedropathing.algorithm.Algorithm;
+import com.pedropathing.algorithm.Foresight;
 import com.pedropathing.api.Paths;
-
 import com.pedropathing.api.PoseFactory;
+import com.pedropathing.drivetrain.Drivetrain;
+import com.pedropathing.follower.Follower;
+import com.pedropathing.localization.Localizer;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.pedropathing.paths.interpolator.Interpolator;
+import com.pedropathing.revhub.drivetrains.Mecanum;
+import com.pedropathing.revhub.localizers.PinpointLocalizer;
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
-public class RedPathBasic {
+@Autonomous(name = "Red Path Basic", group = "Autonomous")
+public class RedPathBasic extends LinearOpMode {
+
+    private Follower follower;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
@@ -40,5 +50,24 @@ public class RedPathBasic {
 
     public Path path4() {
         return Paths.curve(point4Start, point4Control1, point4).linear(point4Start, point4);
+    }
+
+    @Override
+    public void runOpMode() throws InterruptedException {
+        Localizer localizer = new PinpointLocalizer(hardwareMap, Constants.localizerConfig);
+        Drivetrain drivetrain = new Mecanum(hardwareMap, Constants.drivetrainConfig);
+        Algorithm algorithm = new Foresight(Constants.foresightConfig);
+
+        follower = new Follower(localizer, drivetrain, algorithm);
+        follower.localizer.setPose(start);
+
+        waitForStart();
+
+        if (isStopRequested()) return;
+
+        follower.follow(path1());
+        while (opModeIsActive() && !isStopRequested() && follower.isBusy()) {
+            follower.update();
+        }
     }
 }
