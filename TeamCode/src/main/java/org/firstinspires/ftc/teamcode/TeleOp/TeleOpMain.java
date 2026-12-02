@@ -5,6 +5,7 @@ package org.firstinspires.ftc.teamcode.TeleOp;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
@@ -115,6 +116,7 @@ public class TeleOpMain extends LinearOpMode {
             telemetry.addData("Right Rear Speed", rightRearSpeed);
             telemetry.addData("Bottom Intake Speed", bottomIntakeSpeed);
             telemetry.addData("Top Intake Speed", topIntakeSpeed);
+            telemetry.addData("Outtake Speed", "%.2f", gamepad2.left_trigger);
             telemetry.addData("Garden Servo Power", "%.2f", robot.gardenServo.getPower());
             telemetry.addData("S0 Turret Position", "%.2f", robot.s0Turret.getPosition());
             telemetry.addData("S1 Turret Position", "%.2f", robot.s1Turret.getPosition());
@@ -166,10 +168,13 @@ public class TeleOpMain extends LinearOpMode {
 
             // Outtake and turret logic
 
-            if (gamepad2.right_trigger > 0.1) {
-                robot.outtake.setPower(1.0);
+            double outtakeSpeed = gamepad2.left_trigger;
+            if (outtakeSpeed > 0.1) {
+                robot.outtake.setPower(outtakeSpeed);
+                gamepad2.rumble(outtakeSpeed, outtakeSpeed, Gamepad.RUMBLE_DURATION_CONTINUOUS);
             } else {
                 robot.outtake.setPower(0.0);
+                gamepad2.stopRumble();
             }
 
             double g2LeftJoystickX = gamepad2.left_stick_x;
