@@ -1,6 +1,6 @@
 // This is the main java class for the TeleOp controller-based code of the robot
 package org.firstinspires.ftc.teamcode.TeleOp;
-// v8.0
+// v9.0
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -41,6 +41,14 @@ public class TeleOpMain extends LinearOpMode {
         ElapsedTime loopTimer = new ElapsedTime();
         double turretSpeed = 0.5; // Turret rotation speed (position units per second)
 
+        // Outtake settings
+        double outtakeBase = 0.6;        // NORMAL mode: constant power, always on
+        double outtakeRange = 0.4;       // NORMAL mode: extra power the trigger can add
+        double outtakeConstant = 0.83;   // CONSTANT mode: locked power
+        boolean constantMode = false;    // starts in NORMAL mode on Play
+        boolean lastShare = false;       // remembers Share state to detect a single click
+        boolean isRumbling = false;      // tracks trigger rumble so blips don't get cancelled
+
         while (opModeIsActive()) {
             double deltaTime = loopTimer.seconds();
             loopTimer.reset();
@@ -50,9 +58,6 @@ public class TeleOpMain extends LinearOpMode {
             double leftJoystickX = gamepad1.left_stick_x; // straight drive
             double leftJoystickY = gamepad1.left_stick_y; // sideways/strafe drive
             double rightJoystickX = gamepad1.right_stick_x; // turn
-
-            double G2LeftTrigger = gamepad2.right_trigger;
-            double G2RightTrigger = gamepad2.left_trigger;
 
             // debug statements to report current joystick push headings
             telemetry.addData("Left Joystick X:", leftJoystickX);
@@ -77,14 +82,6 @@ public class TeleOpMain extends LinearOpMode {
             if (Math.abs(rightJoystickX) < 0.10) { // create deadzone for x-axis
                 rightJoystickX = 0;
             }
-            /*
-            if (G2LeftTrigger < 0.1) { // create deadzone for gamepad 2 L. Trigger
-                G2LeftTrigger = 0;
-            }
-            if (G2RightTrigger < 0.1) { // create deadzone for gamepad 2 R. Trigger
-                G2RightTrigger = 0;
-            }
-             */
 
             // IMU: field-centric. Rotate joystick vector by -heading
             if (gamepad1.options) { // IMU: press with robot facing AWAY from you to re-zero
@@ -106,17 +103,11 @@ public class TeleOpMain extends LinearOpMode {
             double leftRearSpeed = motorPower - strafePower + turnPower;
             double rightRearSpeed = motorPower + strafePower - turnPower;
 
-            double bottomIntakeSpeed = G2LeftTrigger * defaultSpeed; // right trigger for bottom intake
-            double topIntakeSpeed = G2RightTrigger * defaultSpeed; // left trigger for top intake
-
             // debug statements to report final motor powers & servo positions
             telemetry.addData("Left Front Speed", leftFrontSpeed);
             telemetry.addData("Right Front Speed", rightFrontSpeed);
             telemetry.addData("Left Rear Speed", leftRearSpeed);
             telemetry.addData("Right Rear Speed", rightRearSpeed);
-            telemetry.addData("Bottom Intake Speed", bottomIntakeSpeed);
-            telemetry.addData("Top Intake Speed", topIntakeSpeed);
-            telemetry.addData("Outtake Speed", "%.2f", gamepad2.left_trigger);
             telemetry.addData("Garden Servo Power", "%.2f", robot.gardenServo.getPower());
             telemetry.addData("S0 Turret Position", "%.2f", robot.s0Turret.getPosition());
             telemetry.addData("S1 Turret Position", "%.2f", robot.s1Turret.getPosition());
@@ -166,16 +157,49 @@ public class TeleOpMain extends LinearOpMode {
                 robot.transfer.setPower(0);
             }
 
-            // Outtake and turret logic
-
-            double outtakeSpeed = gamepad2.left_trigger;
-            if (outtakeSpeed > 0.1) {
-                robot.outtake.setPower(outtakeSpeed);
-                gamepad2.rumble(outtakeSpeed, outtakeSpeed, Gamepad.RUMBLE_DURATION_CONTINUOUS);
-            } else {
-                robot.outtake.setPower(0.0);
-                gamepad2.stopRumble();
+            // Outtake: Share button toggles between two modes (one click = switch, not hold)
+            //   NORMAL mode:   constant 60%, left trigger adds up to +40% on top (max 100%)
+            //   CONSTANT mode: locked at 83%, trigger is ignored
+            boolean shareNow = gamepad2.share;
+            if (shareNow && !lastShare) {            // only fires on the click, not while held
+                constantMode = !constantMode;
+                isRumbling = false;
+                gamepad2.rumbleBlips(constantMode ? 2 : 1);   // 2 blips = 83% mode, 1 blip = normal
             }
+            lastShare = shareNow;
+
+            double trigger = gamepad2.left_trigger;
+
+            /* Trigger deadzone (disabled: trigger now responds from the first bit of pull)
+            double outtakeDeadzone = 0.1;
+            if (trigger < outtakeDeadzone) {
+                trigger = 0;
+            }
+            */
+
+            double outtakeSpeed;
+            if (constantMode) {
+                outtakeSpeed = outtakeConstant;                              // locked 0.83
+                if (isRumbling) {
+                    gamepad2.stopRumble();
+                    isRumbling = false;
+                }
+            } else {
+                outtakeSpeed = outtakeBase + (trigger * outtakeRange);       // 0.6 to 1.0
+                if (trigger > 0) {
+                    gamepad2.rumble(trigger, trigger, Gamepad.RUMBLE_DURATION_CONTINUOUS);
+                    isRumbling = true;
+                } else if (isRumbling) {
+                    gamepad2.stopRumble();
+                    isRumbling = false;
+                }
+            }
+            robot.outtake.setPower(outtakeSpeed);
+
+            telemetry.addData("Outtake Mode", constantMode ? "CONSTANT 83%" : "NORMAL 60+40");
+            telemetry.addData("Outtake Speed", "%.2f", outtakeSpeed);
+
+            // Turret logic
 
             double g2LeftJoystickX = gamepad2.left_stick_x;
             if (Math.abs(g2LeftJoystickX) < 0.10) {
