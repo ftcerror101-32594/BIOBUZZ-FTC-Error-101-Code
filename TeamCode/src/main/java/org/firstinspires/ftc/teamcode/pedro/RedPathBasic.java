@@ -17,7 +17,6 @@ import com.pedropathing.revhub.localizers.PinpointLocalizer;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
-
 @Autonomous(name = "Red Path Basic", group = "Autonomous")
 public class RedPathBasic extends LinearOpMode {
 

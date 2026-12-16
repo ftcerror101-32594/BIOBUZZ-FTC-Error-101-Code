@@ -26,7 +26,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
  * 5. Call your paths inside runOpMode().
  */
 @Disabled // Remove or comment out this line when you want this OpMode to appear on the Driver Station
-@Autonomous(name = "Auto Path Template", group = "Autonomous")
+// @Autonomous(name = "Auto Path Template", group = "Autonomous")
 public class AutoPathTemplate extends LinearOpMode {
 
     private Follower follower;
