@@ -7,7 +7,6 @@ import com.pedropathing.paths.Path;
 
 @Configurable
 public class Paths {
-
     // Push1TipParkPoses
     public static Path StartToPartnerPark() {
         return line(Poses.StartPoses.Start, Poses.Push1TipParkPoses.PartnerPark).constant(Poses.Push1TipParkPoses.PartnerParkHead);
