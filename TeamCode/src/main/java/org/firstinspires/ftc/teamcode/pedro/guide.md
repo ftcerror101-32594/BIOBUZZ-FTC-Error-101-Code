@@ -8,31 +8,31 @@ This guide explains how to design, create, and maintain **Poses** and **Paths** 
 
 Pedro Pathing separates path navigation into two clean responsibilities:
 
-1. **`FieldPoses.java` (Waypoints & Coordinates)**:
+1. **`Poses.java` (Waypoints & Coordinates)**:
    - Contains 2D field coordinates $(X, Y)$ and heading angles ($\theta$).
    - Stores Bezier control points used to shape curves.
    - Annotated with `@Configurable` so you can tune coordinates live on FTC Dashboard without re-compiling.
 
-2. **`FieldPaths.java` (Path Generator)**:
-   - Takes waypoints from `FieldPoses` and constructs `Path` objects (`line` or `curve`).
+2. **`Paths.java` (Path Generator)**:
+   - Takes waypoints from `Poses` and constructs `Path` objects (`line` or `curve`).
    - Defines heading behavior (`constant`, `linear`, `tangent`, `reverseTangent`).
 
 ```
 +-------------------------------------------------------------+
-|                      FieldPoses.java                        |
+|                         Poses.java                          |
 |   Red & Blue Alliances: Starting, Shooting, Flowers, Park   |
 +------------------------------+------------------------------+
                                |
                                v
 +-------------------------------------------------------------+
-|                      FieldPaths.java                        |
+|                         Paths.java                          |
 |  Generates executable Line and Bezier Curve Path objects     |
 +------------------------------+------------------------------+
                                |
                                v
 +-------------------------------------------------------------+
 |                    Autonomous OpModes                       |
-|   follower.follow(FieldPaths.Red.StartToShoot())            |
+|     follower.follow(Paths.Red.StartToShoot())               |
 +-------------------------------------------------------------+
 ```
 
@@ -61,19 +61,19 @@ The **Pedro Pathing Visualizer** (Web / Desktop Tool) allows you to visually des
    - **Reverse Tangent**: Robot backs up along the curve's direction of motion.
 
 ### Step 3: Exporting Visualizer Output
-- Copy the generated coordinates (X, Y, Heading) into `FieldPoses.java`.
-- Copy Bezier control points (Ctrl1, Ctrl2) into `FieldPoses.java`.
-- Use `FieldPaths.java` to connect them into `line(...)` or `curve(...)` path methods.
+- Copy the generated coordinates (X, Y, Heading) into `Poses.java`.
+- Copy Bezier control points (Ctrl1, Ctrl2) into `Poses.java`.
+- Use `Paths.java` to connect them into `line(...)` or `curve(...)` path methods.
 
 ---
 
-## 3. Creating `FieldPoses.java` (Organized Starter Template)
+## 3. Creating `Poses.java` (Organized Starter Template)
 
 Organize coordinates logically by Alliance (**Red** vs **Blue**) and Action (**Starting**, **Shooting**, **Flowers**, **Parking**):
 
 ```java
 @Configurable
-public class FieldPoses {
+public class Poses {
 
     @Configurable
     public static class Red {
@@ -112,41 +112,41 @@ public class FieldPoses {
 
 ---
 
-## 4. Creating `FieldPaths.java` (Path Factory)
+## 4. Creating `Paths.java` (Path Factory)
 
-`FieldPaths.java` defines static methods that return `Path` objects created from `FieldPoses`:
+`Paths.java` defines static methods that return `Path` objects created from `Poses`:
 
 ```java
 @Configurable
-public class FieldPaths {
+public class Paths {
 
     public static class Red {
 
         // Straight Line Path with Constant Heading
         public static Path StartToShoot() {
-            return line(FieldPoses.Red.Starting.Start, FieldPoses.Red.Shooting.Shoot1)
-                    .constant(FieldPoses.Red.Shooting.Shoot1Head);
+            return line(Poses.Red.Starting.Start, Poses.Red.Shooting.Shoot1)
+                    .constant(Poses.Red.Shooting.Shoot1Head);
         }
 
         // Bezier Curve Path with Constant Heading
         public static Path ShootToIntake() {
             return curve(
-                    FieldPoses.Red.Shooting.Shoot1,
-                    FieldPoses.Red.Flowers.Intake1Ctrl1,
-                    FieldPoses.Red.Flowers.Intake1
-            ).constant(FieldPoses.Red.Flowers.Intake1Head);
+                    Poses.Red.Shooting.Shoot1,
+                    Poses.Red.Flowers.Intake1Ctrl1,
+                    Poses.Red.Flowers.Intake1
+            ).constant(Poses.Red.Flowers.Intake1Head);
         }
 
         // Straight Line Path back to Shooting
         public static Path IntakeToShoot() {
-            return line(FieldPoses.Red.Flowers.Intake1, FieldPoses.Red.Shooting.Shoot1)
-                    .constant(FieldPoses.Red.Shooting.Shoot1Head);
+            return line(Poses.Red.Flowers.Intake1, Poses.Red.Shooting.Shoot1)
+                    .constant(Poses.Red.Shooting.Shoot1Head);
         }
 
         // Final Park Path
         public static Path ShootToPark() {
-            return line(FieldPoses.Red.Shooting.Shoot1, FieldPoses.Red.Parking.Park)
-                    .constant(FieldPoses.Red.Parking.ParkHead);
+            return line(Poses.Red.Shooting.Shoot1, Poses.Red.Parking.Park)
+                    .constant(Poses.Red.Parking.ParkHead);
         }
     }
 }
@@ -156,7 +156,7 @@ public class FieldPaths {
 
 ## 5. Using Paths in an Autonomous OpMode
 
-Here is how to call your new `FieldPoses` and `FieldPaths` inside a `LinearOpMode`:
+Here is how to call your new `Poses` and `Paths` inside a `LinearOpMode`:
 
 ```java
 package org.firstinspires.ftc.teamcode.pedro;
@@ -186,20 +186,20 @@ public class RedAutoTemplate extends LinearOpMode {
         follower = new Follower(localizer, drivetrain, algorithm);
 
         // 2. Set Start Position for Red Alliance
-        follower.localizer.setPose(FieldPoses.Red.Starting.Start);
+        follower.localizer.setPose(Poses.Red.Starting.Start);
 
         waitForStart();
 
         if (isStopRequested()) return;
 
         // 3. Drive to Shooting position
-        follower.follow(FieldPaths.Red.StartToShoot());
+        follower.follow(Paths.Red.StartToShoot());
         while (opModeIsActive() && !isStopRequested() && follower.isBusy()) {
             follower.update();
         }
 
         // 4. Drive to Intake position
-        follower.follow(FieldPaths.Red.ShootToIntake());
+        follower.follow(Paths.Red.ShootToIntake());
         while (opModeIsActive() && !isStopRequested() && follower.isBusy()) {
             follower.update();
         }
@@ -211,7 +211,7 @@ public class RedAutoTemplate extends LinearOpMode {
 
 ## 6. Live Dashboard Tuning Tip
 
-Because `FieldPoses` is annotated with `@Configurable`, you can connect to **FTC Dashboard** (`http://192.168.43.1:8080/dash`):
+Because `Poses` is annotated with `@Configurable`, you can connect to **FTC Dashboard** (`http://192.168.43.1:8080/dash`):
 1. Open the **Variables** tab on FTC Dashboard.
-2. Expand `FieldPoses -> Red -> Flowers` or `Shooting`.
+2. Expand `Poses -> Red -> Flowers` or `Shooting`.
 3. Modify `X`, `Y`, or `Heading` values live while testing on the field without recompiling code!
