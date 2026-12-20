@@ -107,7 +107,7 @@ public class Poses {
         public static double SideFlowerIntHead = Math.toRadians(90);
         public static Pose Launch3 = new Pose(58, 118);
         public static double Launch3Head = Math.toRadians(180);
-        public static Pose NearFlowerInt = new Pose(11, 47);
+        public static Pose NearFlowerInt = new  Pose(11, 47);
         public static Pose NearFlowerIntCtrl1 = new Pose(15, 100);
         public static Pose NearFlowerIntCtrl2 = new Pose(39, 38);
         public static double NearFlowerIntHead = Math.toRadians(180);
