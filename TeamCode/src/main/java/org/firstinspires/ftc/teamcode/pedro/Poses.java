@@ -22,7 +22,7 @@ public class Poses {
 
         @Configurable
         public static class Starting {
-            public static Pose Start = new Pose(7, 64, Math.toRadians(0));
+            public static Pose Start = new Pose(56, 7, Math.toRadians(0));
         }
 
         @Configurable
