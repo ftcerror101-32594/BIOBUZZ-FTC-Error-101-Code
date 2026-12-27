@@ -1,0 +1,62 @@
+package org.firstinspires.ftc.teamcode.pedro;
+
+import com.pedropathing.algorithm.Algorithm;
+import com.pedropathing.algorithm.Foresight;
+import com.pedropathing.drivetrain.Drivetrain;
+import com.pedropathing.follower.Follower;
+import com.pedropathing.localization.Localizer;
+import com.pedropathing.revhub.drivetrains.Mecanum;
+import com.pedropathing.revhub.localizers.PinpointLocalizer;
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+
+@Autonomous(name = "Two And Half", group = "Autonomous")
+public class TwoAndHalf extends LinearOpMode {
+
+    private Follower follower;
+
+    @Override
+    public void runOpMode() throws InterruptedException {
+        // 1. Initialize Pedro Pathing Localizer, Drivetrain, and Algorithm
+        Localizer localizer = new PinpointLocalizer(hardwareMap, Constants.localizerConfig);
+        Drivetrain drivetrain = new Mecanum(hardwareMap, Constants.drivetrainConfig);
+        Algorithm algorithm = new Foresight(Constants.foresightConfig);
+
+        follower = new Follower(localizer, drivetrain, algorithm);
+        follower.localizer.setPose(Poses.Red.Starting.Start);
+
+        waitForStart();
+
+        if (isStopRequested()) return;
+
+        // Path 1: Start -> Shoot 1
+        follower.follow(Paths.Red.Start1ToShoot1());
+        while (opModeIsActive() && !isStopRequested() && follower.isBusy()) {
+            follower.update();
+        }
+
+        // Path 2: Shoot 1 -> Flower 1
+        follower.follow(Paths.Red.Shoot1ToFlower1());
+        while (opModeIsActive() && !isStopRequested() && follower.isBusy()) {
+            follower.update();
+        }
+
+        // Path 3: Flower 1 -> Shoot 2
+        follower.follow(Paths.Red.Flower1ToShoot2());
+        while (opModeIsActive() && !isStopRequested() && follower.isBusy()) {
+            follower.update();
+        }
+
+        // Path 4: Shoot 2 -> Flower 2
+        follower.follow(Paths.Red.Shoot2ToFlower2());
+        while (opModeIsActive() && !isStopRequested() && follower.isBusy()) {
+            follower.update();
+        }
+
+        // Path 5: Flower 2 -> Shoot 2
+        follower.follow(Paths.Red.Flower2ToShoot2());
+        while (opModeIsActive() && !isStopRequested() && follower.isBusy()) {
+            follower.update();
+        }
+    }
+}
