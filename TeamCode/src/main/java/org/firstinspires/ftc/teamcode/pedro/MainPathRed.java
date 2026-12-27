@@ -10,8 +10,8 @@ import com.pedropathing.revhub.localizers.PinpointLocalizer;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
-@Autonomous(name = "Two And Half", group = "Autonomous")
-public class TwoAndHalf extends LinearOpMode {
+@Autonomous(name = "Main Path Red", group = "Autonomous")
+public class MainPathRed extends LinearOpMode {
 
     private Follower follower;
 
