@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.vision;
 
 /**
  * Game-piece colours the ball detector looks for. Pixel thresholds live in the pipeline, not

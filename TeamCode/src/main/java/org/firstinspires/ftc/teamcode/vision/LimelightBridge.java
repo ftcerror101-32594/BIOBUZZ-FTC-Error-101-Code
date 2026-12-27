@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.vision;
 
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.LLResultTypes.FiducialResult;
@@ -22,23 +22,6 @@ import java.util.Locale;
 /**
  * Converts a Limelight 3A result into the SDK detection type the rest of the code reads, so a
  * Limelight and a USB webcam are interchangeable from {@link AprilTagTargeting} down.
- *
- * <p>Values the Limelight does not report, and what is used instead:
- * <ul>
- *   <li><b>hamming</b>: not exposed, so 0 (clean).</li>
- *   <li><b>decisionMargin</b>: not exposed. 100 passes any margin gate, so a configured
- *       {@code minDecisionMargin} never drops every Limelight detection.</li>
- *   <li><b>roll</b>: the Limelight's {@code skew}, the tag's rotation in the image, which is
- *       what the |roll| rule gates on.</li>
- *   <li><b>clusters</b>: fiducials arrive one by one, so there is no cluster object and
- *       {@code minClusterPercent} has nothing to act on.</li>
- *   <li><b>upside-down camera</b>: the Limelight detects on its own processor, so its
- *       frames cannot be rotated the way the webcam's can. With
- *       {@code config.flipUpsideDown} on, the equivalent correction is applied to the
- *       numbers instead: bearing and elevation change sign, camera-space x/y change
- *       sign, and roll shifts by 180 degrees. The relayed live-view video still comes
- *       from the camera as-is; flip it in the Limelight UI if you want it upright.</li>
- * </ul>
  */
 public final class LimelightBridge {
 
@@ -162,7 +145,6 @@ public final class LimelightBridge {
         };
     }
 
-
     /** Result of {@link #patchTagSize}: the rewritten pipeline, or null with the reason. */
     public static final class PipelinePatch {
         /** The pipeline JSON with only the tag size changed; null when nothing was changed. */
@@ -175,23 +157,14 @@ public final class LimelightBridge {
         }
     }
 
-    /**
-     * Units a pipeline might store its tag size in, best guess first. The Limelight UI shows the
-     * size slider in millimetres ("165.1"), so mm is assumed whenever the value fits. The others
-     * stop a pipeline saved in inches, centimetres or metres from being rewritten in the wrong scale.
-     */
     private static final String[] UNITS = {"mm", "in", "cm", "m"};
     private static final double[] INCHES_PER_UNIT = {1.0 / 25.4, 1.0, 1.0 / 2.54, 1.0 / 0.0254};
     private static final int[] DECIMALS = {1, 3, 2, 4};
-    /**
-     * Smallest value that still reads as a tag length in any unit. Half an inch separates the two
-     * readings that occur in practice: 4.0 is a 4 in tag, never 4 mm.
-     */
     private static final double MIN_TAG_IN = 0.5;
     private static final double MAX_TAG_IN = 48.0;
 
     private static final class Candidate {
-        final JSONObject owner; // the object the key lives in, so a nested key patches in place
+        final JSONObject owner;
         final String key;
         final double value;
 
@@ -202,17 +175,6 @@ public final class LimelightBridge {
         }
     }
 
-    /**
-     * Rewrites the tag size in a Limelight pipeline JSON and leaves every other setting alone.
-     *
-     * <p>The size key is not documented, so it is found as a numeric key whose name mentions
-     * "size", and the unit is inferred from the value already there: an exact match against
-     * {@code tagSizeIn} in any unit first, then the millimetres the Limelight UI shows. If neither
-     * is convincing nothing is written, and the message says what was found.
-     *
-     * @param pipelineJson the file returned by {@code GET /pipeline-atindex}
-     * @param tagSizeIn    the tag size the dashboard is ranging with
-     */
     public static PipelinePatch patchTagSize(String pipelineJson, double tagSizeIn) {
         if (pipelineJson == null || pipelineJson.trim().isEmpty()) {
             return reject("the Limelight returned an empty pipeline");
@@ -227,7 +189,7 @@ public final class LimelightBridge {
         List<Candidate> found = new ArrayList<>();
         collectSizeKeys(root, found);
         java.util.Iterator<String> scan = root.keys();
-        while (scan.hasNext()) { // one level of nesting: the UI groups settings under tabs
+        while (scan.hasNext()) {
             Object v = root.opt(scan.next());
             if (v instanceof JSONObject) {
                 collectSizeKeys((JSONObject) v, found);
@@ -237,7 +199,6 @@ public final class LimelightBridge {
             return reject("no size-like key in the pipeline (top level has: " + keyNames(root) + ")");
         }
 
-        // A key that says "tag" beats one that merely says "size", without reordering the rest.
         List<Candidate> cands = new ArrayList<>(found.size());
         for (Candidate c : found) {
             if (c.key.toLowerCase(Locale.US).contains("tag")) {
@@ -252,8 +213,6 @@ public final class LimelightBridge {
 
         Candidate chosen = null;
         int unit = -1;
-        // Prefer a value that already equals the dashboard's tag size in some unit. That fixes both
-        // the key and the unit.
         search:
         for (Candidate c : cands) {
             for (int u = 0; u < UNITS.length; u++) {
@@ -266,7 +225,6 @@ public final class LimelightBridge {
             }
         }
         if (chosen == null) {
-            // Otherwise accept the device's own value if it is a plausible tag length in some unit.
             chosen = cands.get(0);
             for (int u = 0; u < UNITS.length; u++) {
                 double inches = chosen.value * INCHES_PER_UNIT[u];

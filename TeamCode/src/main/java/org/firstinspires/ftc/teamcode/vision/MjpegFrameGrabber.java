@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.vision;
 
 import android.graphics.Canvas;
 
@@ -19,21 +19,11 @@ import java.util.Locale;
 
 /**
  * Encodes VisionPortal frames as JPEG for {@code GET /stream.mjpg}, boxing every detected tag.
- *
- * <p>Runs on the camera thread beside the AprilTag processor and does nothing while no browser
- * is watching. Output is capped near the camera's own rate and uses reduced JPEG quality rather
- * than reduced resolution: a 640x480 frame at quality 70 is a few tens of kB, small enough for
- * wifi alongside the JSON polling.
- *
- * <p>Register it before the AprilTag processor so it sees the unmodified frame. Boxes come from
- * the previous loop's detections, so they trail the image by about a frame.
  */
 public class MjpegFrameGrabber implements VisionProcessor {
 
-    /** About 30 fps, the camera's own rate. */
     private static final long MIN_ENCODE_INTERVAL_NS = 33_000_000L;
     private static final int JPEG_QUALITY = 70;
-    /** BGR, matching the frame being encoded. */
     private static final Scalar TAG_COLOR = new Scalar(0, 255, 0);
     private static final Scalar LABEL_SHADOW = new Scalar(0, 0, 0);
 
@@ -49,10 +39,6 @@ public class MjpegFrameGrabber implements VisionProcessor {
         this.server = server;
     }
 
-    /**
-     * Detections to box on the next frame. The list is replaced whole, never edited, so the camera
-     * thread can read it while the loop builds the next one.
-     */
     public void setDetections(List<AprilTagDetection> detections) {
         this.detections = detections == null
                 ? java.util.Collections.<AprilTagDetection>emptyList() : detections;
@@ -64,14 +50,13 @@ public class MjpegFrameGrabber implements VisionProcessor {
 
     @Override
     public void init(int width, int height, CameraCalibration calibration) {
-        // Nothing to size; the portal may change resolution on a rebuild.
     }
 
     @Override
     public Object processFrame(Mat frame, long captureTimeNanos) {
         AprilTagDashboardServer s = server;
         if (s == null || !s.wantsFrames() || frame == null || frame.empty()) {
-            return null; // nobody is watching: leave the loop budget to AprilTag
+            return null;
         }
         long now = System.nanoTime();
         if (now - lastEncodeNanos < MIN_ENCODE_INTERVAL_NS) {
@@ -79,7 +64,6 @@ public class MjpegFrameGrabber implements VisionProcessor {
         }
         lastEncodeNanos = now;
         try {
-            // VisionPortal hands processors an RGBA frame; JPEG wants 3 channels.
             Imgproc.cvtColor(frame, bgr, Imgproc.COLOR_RGBA2BGR);
             annotate();
             Imgcodecs.imencode(".jpg", bgr, jpeg, quality);
@@ -88,16 +72,11 @@ public class MjpegFrameGrabber implements VisionProcessor {
                 lastError = "";
             }
         } catch (Throwable e) {
-            // If encoding fails, the page shows "no frames" and the OpMode keeps running.
             lastError = "video: " + e;
         }
         return null;
     }
 
-    /**
-     * Only single detections have corners. A cluster has one pose and no per-tag pixels, so
-     * clusters are not boxed.
-     */
     private void annotate() {
         List<AprilTagDetection> current = detections;
         if (current.isEmpty()) {
@@ -123,7 +102,6 @@ public class MjpegFrameGrabber implements VisionProcessor {
             String label = tag.ftcPose == null
                     ? "ID " + tag.id
                     : String.format(Locale.US, "ID %d  %.0f in", tag.id, tag.ftcPose.range);
-            // Keep the label inside the frame; a tag at the top edge would put it off-image.
             Point at = new Point(left, Math.max(top - 6, 14));
             Imgproc.putText(bgr, label, new Point(at.x + 1, at.y + 1),
                     Imgproc.FONT_HERSHEY_SIMPLEX, scale, LABEL_SHADOW, 3, Imgproc.LINE_AA, false);
@@ -136,6 +114,5 @@ public class MjpegFrameGrabber implements VisionProcessor {
     public void onDrawFrame(Canvas canvas, int onscreenWidth, int onscreenHeight,
                             float scaleBmpPxToCanvasPx, float scaleCanvasDensity,
                             Object userContext) {
-        // No Driver Station overlay. The boxes are drawn into the JPEG sent to the browser.
     }
 }
