@@ -58,5 +58,17 @@ public class TwoAndHalf extends LinearOpMode {
         while (opModeIsActive() && !isStopRequested() && follower.isBusy()) {
             follower.update();
         }
+
+        // Path 6: Shoot 2 -> Garden
+        follower.follow(Paths.Red.Shoot2ToGarden());
+        while (opModeIsActive() && !isStopRequested() && follower.isBusy()) {
+            follower.update();
+        }
+
+        // Path 7: Garden -> Park
+        follower.follow(Paths.Red.GardenToPark());
+        while (opModeIsActive() && !isStopRequested() && follower.isBusy()) {
+            follower.update();
+        }
     }
 }
