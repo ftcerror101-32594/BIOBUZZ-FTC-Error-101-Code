@@ -8,62 +8,65 @@ import com.pedropathing.localization.Localizer;
 import com.pedropathing.revhub.drivetrains.Mecanum;
 import com.pedropathing.revhub.localizers.PinpointLocalizer;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
-/**
- * Template file for Pedro Pathing Autonomous routines.
- *
- * Instructions:
- * 1. Duplicate this file and rename the class & file to your auto name (e.g. RedAutoLeft).
- * 2. Update the @Autonomous(name = "...", group = "Autonomous") annotation.
- * 3. Remove @Disabled when ready to test.
- * 4. Define your field poses in Poses.java and path methods in Paths.java.
- * 5. Call your paths sequentially inside runOpMode().
- */
-@Disabled // Remove or comment out this line when you want this OpMode to appear on the Driver Station
-@Autonomous(name = "Auto Path Template", group = "Autonomous")
-public class AutoPathTemplate extends LinearOpMode {
+@Autonomous(name = "Main Path Blue", group = "Autonomous")
+public class MainPathBlue extends LinearOpMode {
 
     private Follower follower;
 
     @Override
     public void runOpMode() throws InterruptedException {
-        // 1. Initialize Pedro Pathing System
+        // 1. Initialize Pedro Pathing Localizer, Drivetrain, and Algorithm
         Localizer localizer = new PinpointLocalizer(hardwareMap, Constants.localizerConfig);
         Drivetrain drivetrain = new Mecanum(hardwareMap, Constants.drivetrainConfig);
         Algorithm algorithm = new Foresight(Constants.foresightConfig);
 
         follower = new Follower(localizer, drivetrain, algorithm);
+        follower.localizer.setPose(Poses.Blue.Starting.Start);
 
-        // 2. Set initial robot position from Poses (e.g., Red or Blue Alliance)
-        follower.localizer.setPose(Poses.Red.Starting.Start);
-
-        // 3. Wait for Driver Station PLAY button
         waitForStart();
 
         if (isStopRequested()) return;
 
-        // 4. Execute Path 1: Start -> Shoot
-        follower.follow(Paths.Red.StartToShoot());
+        // Path 1: Start -> Shoot 1
+        follower.follow(Paths.Blue.Start1ToShoot1());
         while (opModeIsActive() && !isStopRequested() && follower.isBusy()) {
             follower.update();
         }
 
-        // 5. Execute Path 2: Shoot -> Intake
-        follower.follow(Paths.Red.ShootToIntake());
+        // Path 2: Shoot 1 -> Flower 1
+        follower.follow(Paths.Blue.Shoot1ToFlower1());
         while (opModeIsActive() && !isStopRequested() && follower.isBusy()) {
             follower.update();
         }
 
-        // 6. Execute Path 3: Intake -> Shoot
-        follower.follow(Paths.Red.IntakeToShoot());
+        // Path 3: Flower 1 -> Shoot 2
+        follower.follow(Paths.Blue.Flower1ToShoot2());
         while (opModeIsActive() && !isStopRequested() && follower.isBusy()) {
             follower.update();
         }
 
-        // 7. Execute Path 4: Shoot -> Park
-        follower.follow(Paths.Red.ShootToPark());
+        // Path 4: Shoot 2 -> Flower 2
+        follower.follow(Paths.Blue.Shoot2ToFlower2());
+        while (opModeIsActive() && !isStopRequested() && follower.isBusy()) {
+            follower.update();
+        }
+
+        // Path 5: Flower 2 -> Shoot 2
+        follower.follow(Paths.Blue.Flower2ToShoot2());
+        while (opModeIsActive() && !isStopRequested() && follower.isBusy()) {
+            follower.update();
+        }
+
+        // Path 6: Shoot 2 -> Garden
+        follower.follow(Paths.Blue.Shoot2ToGarden());
+        while (opModeIsActive() && !isStopRequested() && follower.isBusy()) {
+            follower.update();
+        }
+
+        // Path 7: Garden -> Park
+        follower.follow(Paths.Blue.GardenToPark());
         while (opModeIsActive() && !isStopRequested() && follower.isBusy()) {
             follower.update();
         }
