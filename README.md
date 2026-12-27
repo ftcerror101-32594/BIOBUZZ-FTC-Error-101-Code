@@ -6,24 +6,16 @@
 
 This project contains the code used to build and operate our FIRST Tech Challenge robot for the 2026-2027 competition season.
 
-This repo is based on the official FTC SDK and includes both the standard FTC framework and our team-specific code for robot control, autonomous routines, teleop behavior, and tuning.
+This repo is based on the official FTC SDK and includes both the standard FTC framework and our team-specific code for robot control, autonomous routines, teleop behavior, vision, and tuning.
 
 ## Team Information
 
-- Team Name: BIOBUZZ FTC Error 101
-- Team Number: 32594
-- Program: FIRST Tech Challenge
-- Season: 2026-2027
+- **Team Name**: BIOBUZZ FTC Error 101
+- **Team Number**: 32594
+- **Program**: FIRST Tech Challenge
+- **Season**: 2026-2027
 
-## Purpose of This Repository
-
-This repository is the central place for our team’s robot software. It is used to:
-
-- Define the robot’s hardware layout and configuration
-- Build autonomous and teleop OpModes
-- Control motors, servos, sensors, and IMUs
-- Tune movement and game strategy parameters
-- Maintain versioned code for competition readiness
+---
 
 ## Repository Structure
 
@@ -32,53 +24,57 @@ BIOBUZZ-FTC-Error-101-Code/
 ├── FtcRobotController/          # FTC SDK base project
 │   └── src/main/java/...        # Standard FTC robot controller code
 ├── TeamCode/                    # Team custom code
-│   └── src/main/java/...        # Robot-specific autonomous and teleop code
+│   └── src/main/java/org/firstinspires/ftc/teamcode/
+│       ├── auto/                # Basic / Timed Autonomous OpModes
+│       │   ├── AutoBackStupid.java
+│       │   └── AutoStupid.java
+│       ├── pedro/               # Pedro Pathing Autonomous System
+│       │   ├── Constants.java   # Localizer, Mecanum & Foresight configs
+│       │   ├── MainPathBlue.java# Main Blue Alliance 7-step auto path
+│       │   ├── MainPathRed.java # Main Red Alliance 7-step auto path
+│       │   ├── Paths.java       # Trajectory factory methods (Lines & Curves)
+│       │   ├── Poses.java       # Field waypoints, control points & @Configurable poses
+│       │   ├── Guide.md         # Pedro Pathing & Visualizer complete guide
+│       │   └── procedures/      # Automated tuners (Pinpoint, Mecanum, OTOS, etc.)
+│       ├── TeleOp/              # Driver-Controlled TeleOp OpModes
+│       │   ├── RobotHardware.java# Central hardware map definitions
+│       │   ├── TeleOpMain.java   # Primary TeleOp driver control
+│       │   └── TeleOpMainRed.java# Primary Red Alliance TeleOp
+│       └── vision/              # Hive Cell Vision, AprilTags & Pipelines
+│           ├── AprilTagConfig.java          # Live dashboard settings
+│           ├── AprilTagDashboardOpMode.java # Live HTTP tuning dashboard OpMode
+│           ├── AprilTagDashboardServer.java # Multi-threaded HTTP server (port 8080/8082)
+│           ├── AprilTagTargeting.java       # Target scoring & alliance filtering rules
+│           ├── AprilTagTelemetryOpMode.java # Telemetry-only camera verification
+│           ├── BallBlobPipeline.java        # OpenCV pipeline for ball detection
+│           ├── LimelightBridge.java         # Limelight 3A to AprilTag bridge
+│           └── UpsideDownFlipProcessor.java # 180° camera flip processor
 ├── gradle/                      # Gradle configuration files
 ├── build.gradle
 ├── settings.gradle
-├── gradlew
-├── gradlew.bat
 ├── README.md
-├── LICENSE
-└── ...
+└── LICENSE
 ```
 
-## Team Workflow
+---
 
-Our team develops in a consistent workflow so the robot code stays organized and easy to maintain:
+## Key Development Areas
 
-- Write or revise code in `TeamCode`
-- Test on the robot and tune values in real conditions
-- Review changes before competition use
-- Keep autonomous and teleop code clearly separated
-- Document important tuning changes and known issues
+### 1. Pedro Pathing Autonomous (`pedro/`)
+- Advanced holonomic path-following system using Pinpoint localizer and Foresight algorithm.
+- Modular waypoint system ([Poses.java](file:///C:/Users/mahbo/StudioProjects/BIOBUZZ-FTC-Error-101-Code/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/Poses.java)) and trajectory builders ([Paths.java](file:///C:/Users/mahbo/StudioProjects/BIOBUZZ-FTC-Error-101-Code/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/Paths.java)).
+- Live pose tuning via **FTC Dashboard** (`@Configurable`).
+- Complete visualizer and design guide available in [Guide.md](file:///C:/Users/mahbo/StudioProjects/BIOBUZZ-FTC-Error-101-Code/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/Guide.md).
 
-## Development Focus Areas
+### 2. Vision & AprilTag Dashboard (`vision/`)
+- Live HTTP web tuning dashboard served directly from the Robot Controller on `http://192.168.43.1:8080`.
+- Supports both USB webcams and **Limelight 3A** vision cameras.
+- Adjust exposure, gain, decimation, alliance filtering, and tag size live on the pit field without recompiling code.
 
-### TeleOp
-The teleop code is where we control the robot during driver operation. This includes:
+### 3. Driver Controls (`TeleOp/`)
+- Driver-centric mecanum drive control, gamepad mappings, intake/outtake controls, and hardware state management.
 
-- Gamepad input handling
-- Motor and servo control
-- Driver-specific robot behaviors
-- Utility functions for easier maintenance
-
-### Autonomous
-Autonomous code is focused on robot accuracy and repeatability, such as:
-
-- Movement and pathing logic
-- Sensor-based localization and targeting
-- Action sequences and timing
-- Competition strategy execution
-
-### Hardware and Tuning
-This part of the project is essential for making the robot reliable. It includes:
-
-- IMU setup and calibration
-- Motor direction and power tuning
-- Servo configuration
-- Sensor integration
-- Fine-tuning for match play
+---
 
 ## Getting Started
 
@@ -86,8 +82,7 @@ This part of the project is essential for making the robot reliable. It includes
 
 - Android Studio Narwhal 3 Feature Drop or newer
 - FTC SDK dependencies available through Gradle
-- A configured FTC robot controller and driver station
-- Matching robot hardware and software setup for the current season
+- Configured FTC Robot Controller and Driver Station
 
 ### Clone the Repository
 
@@ -95,39 +90,16 @@ This part of the project is essential for making the robot reliable. It includes
 git clone https://github.com/ftcerror101-32594/BIOBUZZ-FTC-Error-101-Code.git
 ```
 
-Then open the project in Android Studio and allow Gradle to sync the project.
+Open the project in Android Studio and allow Gradle to sync dependencies.
 
-## Coding Standards
-
-We aim to keep our code readable and maintainable:
-
-- Use clear and descriptive names
-- Keep logic organized by function
-- Comment important sections and tuning values
-- Avoid unnecessary duplication
-- Test new code before competition use
-
-## Competition Readiness
-
-Before a competition, we verify that:
-
-- The robot code builds successfully
-- Autonomous routines are tested and repeatable
-- Teleop controls are responsive and reliable
-- All sensors and mechanisms are working correctly
-- Wiring and battery use are checked
-- Code is committed and ready for use on the field
+---
 
 ## Useful Resources
 
 - [FIRST Tech Challenge Documentation](https://ftc-docs.firstinspires.org/)
-- [FIRST Tech Challenge Community](https://ftc-community.firstinspires.org/)
+- [Pedro Pathing Documentation](https://pedropathing.com/)
 - [FTC Javadoc](https://javadoc.io/doc/org.firstinspires.ftc)
-
-## Notes
-
-This repository is built on the official FTC SDK, but the team-specific work lives in the custom code under `TeamCode` and other project areas. It is intended to be a practical, competition-focused codebase for our team.
 
 ---
 
-BIOBUZZ FTC Error 101
+BIOBUZZ FTC Error 101 (#32594)
